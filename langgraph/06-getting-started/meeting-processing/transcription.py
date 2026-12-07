@@ -1,4 +1,4 @@
-"""Transcripción multimedia mediante Gemini Files API."""
+"""Media transcription using the Gemini Files API."""
 
 import time
 from pathlib import Path

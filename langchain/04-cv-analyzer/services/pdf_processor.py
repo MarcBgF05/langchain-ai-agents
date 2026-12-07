@@ -9,7 +9,7 @@ def extraer_texto_pdf(archivo_pdf):
         for numero_pagina, pagina in enumerate(pdf_reader.pages, 1):
             texto_pagina = pagina.extract_text() or ""
             if texto_pagina.strip():
-                texto_completo += f"\n--- PÁGINA {numero_pagina} ---\n" # Separador de páginas.
+                texto_completo += f"\n--- PÁGINA {numero_pagina} ---\n" # Page separator.
                 texto_completo += texto_pagina + "\n"
 
         texto_completo = texto_completo.strip()

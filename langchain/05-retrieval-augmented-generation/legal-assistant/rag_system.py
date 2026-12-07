@@ -10,20 +10,19 @@ import streamlit as st
 from config import *
 from prompts import *
 
-@st.cache_resource # Almacenamiento en caché. 
+@st.cache_resource # Cache resource across Streamlit reruns.
 def initializa_rag_system():
-    # Primero se debe traer,
-    # Vector store - Básicamente se toma de donde viene la data.
+    # Load the persisted Chroma vector store.
     vector_store = Chroma(
         embedding_function=GoogleGenerativeAIEmbeddings(model=EMBEDDING_MODEL),
         persist_directory=CHROMA_DB_PATH
     )
 
-    # Modelos.
+    # Models.
     llm_queries = ChatGoogleGenerativeAI(model=QUERY_MODEL, temperature=0)
     llm_generation = ChatGoogleGenerativeAI(model=GENERATION_MODEL, temperature=0.3)
 
-    # Retriever - Recuperar información en base a estrategias como MMR (Maximal Margin Relevance > Similitud de coceno)
+    # Retriever - Retrieve documents using MMR (Maximal Margin Relevance)
     base_retriever = vector_store.as_retriever(
         search_type =SEARCH_TYPE,
         search_kwargs={
@@ -33,31 +32,30 @@ def initializa_rag_system():
         }
     )
 
-    # Retriver adicional con similarity para comparar
+    # Additional similarity retriever for comparison
     similarity_retriever = vector_store.as_retriever(
         search_type="similarity",
         sear_kwargs={"K":SEARCH_K}
     )
 
 
-    # Definición de plantillas de los prompts.
-    ## Prompt personalizado para MultiqueryRetriever.
+    # Prompt template definitions.
+    ## Custom prompt for MultiQueryRetriever.
     multi_query_prompt = PromptTemplate.from_template(MULTI_QUERY_PROMPT)
 
-    # Multiqueryretriever con prompt personalizado
+    # MultiQueryRetriever with custom prompt
     mmr_multi_retriever = MultiQueryRetriever.from_llm(
         retriever = base_retriever,
         llm=llm_queries,
         prompt=multi_query_prompt 
     )
 
-    # Ensemble Retriever que combina mmr y similarity
+    # Ensemble retriever combining MMR and similarity search
     if ENABLE_HYBRID_SEARCH: 
         ensemble_retriever = EnsembleRetriever(
             retrievers=[mmr_multi_retriever,similarity_retriever],
-            weights=[0.7,0.3], # Mayor peso a MMR
-            similarity_threshold=SIMILARITY_THRESHOLD # Al calcular la similitud, el umbral le decimos que no devuelva el documento
-            # Si la similitud es inferiro a lo que tiene el umbral.
+            weights=[0.7,0.3], # Higher weight for MMR
+            similarity_threshold=SIMILARITY_THRESHOLD # Filter out documents below this similarity threshold.
         )
         final_retriever = ensemble_retriever
     else:
@@ -68,15 +66,15 @@ def initializa_rag_system():
 
     
 
-    ### Función para formatear y preprocesar los documentos recuperados
-    def format_docs(docs): # Se le debe proporcionar post ejecutar el mmr_multi_retriever
+    ### Helper to format retrieved documents
+    def format_docs(docs): # Formats documents returned by the retriever
         formatted = []
 
         for i, doc in enumerate(docs,1):
             header = f"[Fragmento {i}]"
             if doc.metadata:
                 if 'source' in doc.metadata:
-                    source = doc.metadata['source'].split("\\")[-1] if '\\' in doc.metadata['source'] else doc.metadata['source']   # Mejorar la relación entre fragmentos.
+                    source = doc.metadata['source'].split("\\")[-1] if '\\' in doc.metadata['source'] else doc.metadata['source']   # Extract filename for cleaner citations.
                     header += f"- Fuente: {source}"
                 if 'page' in doc.metadata:
                     header += f" -Página: {doc.metadata['page']}"
@@ -85,14 +83,13 @@ def initializa_rag_system():
             formatted.append(f'{header}\n{content}')
         return "\n\n".join(formatted)
 
-    # Cadena. 
-    ## Preprocesamiento - preprocesar fragmentos de los retrievers antes de incorporarlos en el prompt final.
-    ### Algunos no serán relevantes, habrán duplicados, por lo que es necesario limpiar la data.
-    ## Cadena base prompt | llm_generation | STRoutputparser()
+    # Chain.
+    ## Format retrieved chunks before injecting them into the final prompt.
+    ## Base chain: prompt | llm_generation | StrOutputParser()
     rag_chain = (
         {
             "context" : final_retriever | format_docs,
-            "question" : RunnablePassthrough() # Esto se lo pasamos más adelante, al momento de invocar la cadena. 
+            "question" : RunnablePassthrough() # Passed at invoke time.
         } 
         | prompt 
         | llm_generation
@@ -102,18 +99,18 @@ def initializa_rag_system():
     return rag_chain, mmr_multi_retriever
 
 
-# Consultas RAG.
+# RAG queries.
 def query_rag(question):
     try:
         rag_chain, retriever = initializa_rag_system()
 
-        # Obtener resupuesta
+        # Get response
         response = rag_chain.invoke(question)
 
-        # Obtener los documentos para mostrarlos.
-        docs = retriever.invoke(question) # Se reemplarazá get_relevant_documents por invoke
+        # Fetch retrieved documents for display.
+        docs = retriever.invoke(question) # Uses invoke instead of deprecated get_relevant_documents
 
-        # formatear los docukmentos para mostar.
+        # Format retrieved documents for the UI.
         docs_info = []
         for i, doc in enumerate(docs[:SEARCH_K], 1):
             doc_info = {
@@ -131,7 +128,7 @@ def query_rag(question):
 
 
 def get_retriever_info():
-    """Obtiene información sobre la configuración del retriever"""
+    """Return retriever configuration details."""
     return {
         "tipo": f"{SEARCH_TYPE.upper()} + MultiQuery" + (" + Hybrid" if ENABLE_HYBRID_SEARCH else ""),
         "documentos": SEARCH_K,

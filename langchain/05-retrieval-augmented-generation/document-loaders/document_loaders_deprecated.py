@@ -6,16 +6,16 @@
 
 # print(dir(docs))
 
-# Importación moderna que reemplaza a langchain_community
+# Modern import replacing langchain_community
 from pathlib import Path
 from langchain_unstructured import UnstructuredLoader
 
-# Apuntas a la ruta de tu CV
+# Point to the CV path
 ruta_cv = str(Path(__file__).resolve().parent / "assets" / "marcos-granillo-cv.pdf")
 
-# Cargamos el archivo de forma limpia
+# Load the file cleanly
 loader = UnstructuredLoader(ruta_cv)
 docs = loader.load()
 
-# Imprime los métodos y atributos del objeto Document
+# Print methods and attributes of the Document object
 print(dir(docs[0])) 

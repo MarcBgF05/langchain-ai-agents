@@ -8,7 +8,7 @@ from utils.env import load_env
 
 load_env()
 
-# Configuración inicial de la app.
+# Initial app configuration.
 st.set_page_config(
     page_title="Gemini de Temu",
     page_icon="🤖"
@@ -17,7 +17,7 @@ st.set_page_config(
 st.title("🤖 Gemini de temu")
 st.markdown("Este es un **Gemini de temu** crack")
 
-# Configuración de langchain.
+# LangChain model configuration.
 chat_model = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash",
     temperature=0.5
@@ -25,7 +25,7 @@ chat_model = ChatGoogleGenerativeAI(
 
 
 def extraer_texto(contenido):
-    """Convierte la respuesta de Gemini/LangChain en texto visible para Streamlit."""
+    """Convert a Gemini/LangChain response into displayable text for Streamlit."""
     if isinstance(contenido, str):
         return contenido
 
@@ -40,22 +40,22 @@ def extraer_texto(contenido):
 
     return str(contenido)
 
-# Memoria. - La mantendremos a través de Streamlit -> Diccionario session.state 
+# Memory - persisted across Streamlit reruns via session_state dictionary
 
-# Sidebar de modelos y temperatura: 
+# Sidebar for models and temperature:
 with st.sidebar:
     st.header("Configuración")
     temperature = st.slider("Temperatura", 0.0, 1.0, 0.5, 0.1)
     model_name = st.selectbox("Modelo", ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"])
     
-    # Recrear el modelo con nuevos parámetros
+    # Recreate the model with updated parameters
     chat_model = ChatGoogleGenerativeAI(model=model_name, temperature=temperature)
 
-# Inicializar el historial de mensajes
+# Initialize message history
 if "mensajes" not in st.session_state:
     st.session_state.mensajes = []
 
-# Crear el template de prompt con comportamiento específico
+# Create the prompt template with specific behavior
 prompt_template = PromptTemplate(
     input_variables=["mensaje", "historial"],
     template="""Eres un asistente útil y amigable. 
@@ -66,51 +66,51 @@ Historial de conversación:
 Responde de manera clara y concisa a la siguiente consulta: {mensaje}"""
 )
 
-# Crear cadena usando LCEL (LangChain Expression Language)
+# Build chain using LCEL (LangChain Expression Language)
 cadena = prompt_template | chat_model
 
 
-# Si ya hay mensajes (Ya interactuamos con el chatbot) - Streamlit reejecuta el programa cada vez que interactuamos. 
-# Mostrar mensajes previos en la interfaz. 
-for msg in st.session_state.mensajes: # Nos intersa saber el tipo de mensaje que estamos guardando. 
+# If messages already exist, Streamlit reruns the script on each interaction.
+# Display previous messages in the UI.
+for msg in st.session_state.mensajes: # Check the message type stored in history.
     if isinstance(msg, SystemMessage): 
-        #No muestro el mensaje por pantalla
+        # Do not display system messages on screen
         continue
-    # SI no es mensaje del sistema, es del modelo o de la persona. 
+    # If not a system message, it belongs to the assistant or user.
     role = "assistant" if isinstance(msg,AIMessage) else "user"
 
-    with st.chat_message(role): # Representación del mensaje
+    with st.chat_message(role): # Render message
         st.markdown(extraer_texto(msg.content))
 
-# Borrar : 
+# Clear conversation:
 if st.button("🗑️ Nueva conversación"):
     st.session_state.mensajes = []
-    st.rerun() # Se reejecuta la interfaz de streamlit
+    st.rerun() # Rerun the Streamlit UI
 
-# Cuadro de entrada de texto de usuario.
-consulta = st.chat_input("Escribe tu consulta bro: ") # Esto podría 
+# User text input box.
+consulta = st.chat_input("Escribe tu consulta bro: ") # User query input
 
-# Comprobar si hay texto o no.
+# Check if text was entered.
 if consulta:
-    # Mostrar y almacenar mensaje del usuario
+    # Display and store user message
     with st.chat_message("user"):
         st.markdown(consulta)
     
-    # Generar y mostrar respuesta del asistente
+    # Generate and display assistant response
     try:
         with st.chat_message("assistant"):
-            response_placeholder = st.empty() # Esto añade componenetes que se representan poco a poco.
+            response_placeholder = st.empty() # Placeholder container updated incrementally.
             full_response = ""
 
-            # Streaming de la respuesta (poco a poco)
-            for chunk in cadena.stream({"mensaje": consulta, "historial": st.session_state.mensajes}): # Método stream,
-                # le proporcionamos las variables dinamicas. Stream devuelve las generaciones poco a poco, los manda como chuncks
-                # Recorremos los chuncks y los vamos concatenando.
-                full_response += chunk.content # Acá concatenamos y usamos el contenedor vacío 
-                response_placeholder.markdown(full_response + "▌") # el contenedor vacío va mostrando la respuesta.
+            # Stream the response incrementally
+            for chunk in cadena.stream({"mensaje": consulta, "historial": st.session_state.mensajes}): # Stream method
+                # Pass dynamic variables; stream yields response chunks incrementally.
+                # Iterate over chunks and concatenate them.
+                full_response += chunk.content # Append chunk and update the placeholder container
+                response_placeholder.markdown(full_response + "▌") # Show incremental output in the placeholder
             
             response_placeholder.markdown(full_response)
-        # Alamacenamiento de los mensajes tanto de la consulta como la respuesta dada por el modelo. 
+        # Store both the user query and the model response in history.
         st.session_state.mensajes.append(HumanMessage(content=consulta))
         st.session_state.mensajes.append(AIMessage(content=full_response))
         

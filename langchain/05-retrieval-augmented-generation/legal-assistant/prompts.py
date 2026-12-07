@@ -1,4 +1,4 @@
-# Prompt principal para el sistema RAG - La instrucción principal del agente - De comportamiento.
+# Main RAG prompt - defines assistant behavior and grounding rules.
 RAG_TEMPLATE = """Eres un asistente legal especializado en contratos de arrendamiento.
 Basándote ÚNICAMENTE en los siguientes fragmentos de contratos, responde a la pregunta del usuario.
 
@@ -17,7 +17,7 @@ INSTRUCCIONES:
 
 RESPUESTA:"""
 
-# Prompt personalizado para el MultiQueryRetriever; El modelo encargado de fortalecer la recuperación a través del llm
+# Custom prompt for MultiQueryRetriever; expands user queries via the LLM.
 MULTI_QUERY_PROMPT = """Eres un experto en análisis de documentos legales especializados en contratos de arrendamiento.
 Tu tarea es generar múltiples versiones de la consulta del usuario para recuperar documentos relevantes desde una base de datos vectorial.
 
@@ -31,7 +31,7 @@ Consulta original: {question}
 
 Genera exactamente 3 versiones alternativas de esta consulta, una por línea, sin numeración ni viñetas:"""
 
-# Prompt para análisis de relevancia de documentos
+# Prompt for document relevance evaluation
 RELEVANCE_PROMPT = """Analiza si el siguiente fragmento de documento es relevante para responder la consulta del usuario.
 
 FRAGMENTO:
@@ -41,7 +41,7 @@ CONSULTA: {question}
 
 ¿Es este fragmento relevante para responder la consulta? Responde solo con "SÍ" o "NO" y una breve justificación."""
 
-# Prompt para extracción de entidades clave
+# Prompt for key entity extraction
 ENTITY_EXTRACTION_PROMPT = """Extrae las entidades clave del siguiente texto de contrato de arrendamiento:
 
 TEXTO:

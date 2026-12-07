@@ -64,14 +64,14 @@ vector_store = Chroma(
     persist_directory=str(persistencia_path)
 )
 
-# Instanciamos retriever
-retriever = vector_store.as_retriever( # Características que queremos que tenga
+# Instantiate retriever
+retriever = vector_store.as_retriever( # Retriever configuration
     search_type = "similarity",
     search_kwargs={"k":2}
 )
 
 
-# Consulta
+# Query
 consulta = "¿ Cuál es el inmueble que forma parte del contrato en el que participa María Jiménez Campos?"
 
 #resultados = vector_store.similarity_search(consulta, k=3)

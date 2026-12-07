@@ -1,14 +1,14 @@
 from langchain_core.messages import HumanMessage, AIMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
-# Definir la plantilla. 
+# Define the template.
 chat_prompt = ChatPromptTemplate.from_messages([
     ("system", "Eres un asistente útil que mantiene el contexto de la conversación."),
-    MessagesPlaceholder(variable_name="historial"), # Este es el historial de mensajes.
+    MessagesPlaceholder(variable_name="historial"), # Conversation message history placeholder.
     ("human", "Usuario: {pregunta_actual}")
 ])
 
-# Simulamos un historial de conversación
+# Simulate a conversation history
 historial_conversacion = [
     HumanMessage(content="Usuario: ¿Cuál es la capital de Francia?"),
     AIMessage(content="IA: La capital de Francia es París."),

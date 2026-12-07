@@ -15,12 +15,12 @@ from utils.env import load_env
 
 load_env()
 
-# Configuracion del modelo
+# Model configuration
 llm = ChatGoogleGenerativeAI(model='gemini-3.5-flash-lite', temperature=0.3)
 
 
 def invoke_llm(prompt: str) -> str:
-    """Invoca el modelo y devuelve texto normalizado."""
+    """Invoke the model and return normalized text."""
     try:
         response = llm.invoke(prompt)
         content = response.content
@@ -32,11 +32,11 @@ def invoke_llm(prompt: str) -> str:
 
 
 def parse_delimited_response(content: str, delimiter: str) -> list[str]:
-    """Convierte una respuesta delimitada en una lista limpia."""
+    """Convert a delimited response into a clean list."""
     cleaned = content.replace("```", "").strip()
     return [item.strip(" -*\t\r\n") for item in cleaned.split(delimiter) if item.strip(" -*\t\r\n")]
 
-# Contrato del Estado global.
+# Global state contract.
 class State(TypedDict):
     notes: str
     participants: list[str]
@@ -45,9 +45,9 @@ class State(TypedDict):
     minutes: str
     summary: str
 
-# ?===================== Nodos del Workflow ========================
+# ===================== Workflow Nodes ========================
 def extract_participants(state: State) -> State:
-    """Extrae los participantes de la reunión."""
+    """Extract meeting participants."""
     prompt = f"""
     De las siguientes notas de reunión, extrae SOLO los nombres de los participantes.
     
@@ -67,7 +67,7 @@ def extract_participants(state: State) -> State:
     }
 
 def identify_topics(state: State) -> State:
-    """Identifica los temas principales discutidos."""
+    """Identify main discussion topics."""
     prompt = f"""
     Identifica los 3-5 temas principales discutidos en esta reunión.
     
@@ -87,7 +87,7 @@ def identify_topics(state: State) -> State:
     }
 
 def extract_actions(state: State) -> State:
-    """Extrae las acciones acordadas y sus responsables."""
+    """Extract agreed action items and owners."""
     prompt = f"""
     Extrae las acciones específicas acordadas en la reunión, incluyendo el responsable si se menciona.
     
@@ -113,7 +113,7 @@ def extract_actions(state: State) -> State:
     }
 
 def generate_minutes(state: State) -> State:
-    """Genera una minuta formal de la reunión."""
+    """Generate formal meeting minutes."""
     participants_str = ", ".join(state['participants'])
     topics_str = "\n• ".join(state['topics'])
     actions_str = "\n• ".join(state['action_items']) if state['action_items'] else "No se definieron acciones específicas"
@@ -149,7 +149,7 @@ def generate_minutes(state: State) -> State:
     }
 
 def create_summary(state: State) -> State:
-    """Crea un resumen ejecutivo ultra-breve."""
+    """Create an ultra-brief executive summary."""
     prompt = f"""
     Crea un resumen ejecutivo de MÁXIMO 2 líneas (30 palabras) que capture la esencia de esta reunión.
     
@@ -168,20 +168,20 @@ def create_summary(state: State) -> State:
         'summary': response
     }
 
-### ============================= crear grafo ===============================
+### ============================= Build Graph ===============================
 
 def create_workflow():
-    """Crea y configura el workflow de LangGraph."""
+    """Create and configure the LangGraph workflow."""
     workflow = StateGraph(State)
     
-    # Agregar todos los nodos
+    # Register all nodes
     workflow.add_node("extract_participants", extract_participants)
     workflow.add_node("identify_topics", identify_topics)
     workflow.add_node("extract_actions", extract_actions)
     workflow.add_node("generate_minutes", generate_minutes)
     workflow.add_node("create_summary", create_summary)
     
-    # Configurar flujo secuencial
+    # Configure sequential flow
     workflow.add_edge(START, "extract_participants")
     workflow.add_edge("extract_participants", "identify_topics")
     workflow.add_edge("identify_topics", "extract_actions")
@@ -225,7 +225,7 @@ def transcribe_media_direct(audio_file_path):
     audio_upload = None
     try:
         audio_upload = client.files.upload(file=str(media_path))
-        # Los vídeos pueden permanecer en PROCESSING después de la carga.
+        # Videos may remain in PROCESSING state right after upload.
         while getattr(audio_upload, "state", None) and audio_upload.state.name not in {"ACTIVE", "FAILED"}:
             time.sleep(2)
             audio_upload = client.files.get(name=audio_upload.name)
@@ -252,9 +252,9 @@ def transcribe_media_direct(audio_file_path):
             except Exception as cleanup_error:
                 print(f"⚠ No se pudo eliminar el archivo remoto: {cleanup_error}")
 
-#### VISUALIZACIÓN
+#### DISPLAY HELPERS
 def process_meeting_notes(notes: str, app):
-    """Procesa una nota de reunión individual."""
+    """Process a single meeting notes payload."""
     if not isinstance(notes, str) or not notes.strip():
         raise ValueError("Las notas de la reunión no pueden estar vacías")
 
@@ -277,7 +277,7 @@ def process_meeting_notes(notes: str, app):
         raise RuntimeError(f"Error al ejecutar el workflow: {exc}") from exc
 
 def display_results(result: State, meeting_num: int):
-    """Muestra los resultados de forma estructurada."""
+    """Display structured meeting results."""
     print(f"\n📋 RESULTADOS - REUNIÓN #{meeting_num}")
     print("-"*60)
     
@@ -310,7 +310,7 @@ def display_results(result: State, meeting_num: int):
 if __name__ == "__main__":
     app = create_workflow()
 
-    # Pequeña interfaz gráfica: selector de archivo
+    # Lightweight GUI: file picker dialog
     Tk().withdraw()
     file_path = filedialog.askopenfilename(
         title="Selecciona un vídeo o transcripción",

@@ -1,4 +1,4 @@
-"""Configuración y carga de variables de entorno."""
+"""Configuration and environment variable loading."""
 
 import os
 from pathlib import Path

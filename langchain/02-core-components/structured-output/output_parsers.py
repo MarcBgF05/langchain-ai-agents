@@ -1,6 +1,6 @@
 from pydantic import BaseModel 
 
-# TODO: Acá podría agregar lo de Field. 
+# TODO: Field constraints can be added here.
 class Usuario(BaseModel):
     id: int 
     nombre: str
@@ -11,8 +11,8 @@ data = {
     "nombre": "Ana"
 }
 
-usuario = Usuario(**data) # proporcionamos la data al constructor de la clase.
+usuario = Usuario(**data) # Pass dictionary fields to the class constructor.
 
 print(usuario)
-print(usuario.model_dump_json()) # Formato JSON. 
+print(usuario.model_dump_json()) # JSON format.
 

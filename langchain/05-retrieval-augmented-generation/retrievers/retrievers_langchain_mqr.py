@@ -34,26 +34,26 @@ if not archivos_contratos:
 
 llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash", temperature=0)
 
-# A ver
+# Load vector store
 vector_store = Chroma(
     embedding_function=GoogleGenerativeAIEmbeddings(model="gemini-embedding-2-preview"),
     persist_directory=str(persistencia_path)
 )
 
-# Instanciamos retriever
-base_retriever = vector_store.as_retriever( # Características que queremos que tenga
+# Instantiate base retriever
+base_retriever = vector_store.as_retriever( # Retriever configuration
     search_type = "similarity",
     search_kwargs={"k":2}
 )
 
-# Definimos el retriever avanzado.
+# Define the multi-query retriever.
 retriever = MultiQueryRetriever.from_llm(
     retriever=base_retriever,
     llm=llm
 )
 
 
-# Consulta
+# Query
 consulta = "¿ Cuál es el inmueble que forma parte del contrato en el que participa María Jiménez Campos?"
 
 #resultados = vector_store.similarity_search(consulta, k=3)

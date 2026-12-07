@@ -1,4 +1,4 @@
-# Reemplazo oficial de langchain_community.document_loaders
+# Official replacement for langchain_community.document_loaders
 import os
 from pathlib import Path
 
@@ -20,7 +20,7 @@ if not credentials_path:
 
 os.environ.setdefault("GOOGLE_APPLICATION_CREDENTIALS", credentials_path)
 
-# La configuración se mantiene igual
+# Keep the loader configuration unchanged
 loader = GoogleDriveLoader(
     folder_id=folder_id,
     credentials_path=credentials_path,
@@ -28,12 +28,12 @@ loader = GoogleDriveLoader(
     recursive=True
 )
 
-# Cargamos los archivos
+# Load files from Drive
 documents = loader.load()
 
-# Inspeccionar el primer documento si la carpeta no está vacía
+# Inspect the first document if the folder is not empty
 if documents:
     print(f"Metadatos: {documents[0].metadata}")
-    print(f"Contenido: {documents[0].page_content[:200]}") # Imprime los primeros 200 caracteres
+    print(f"Contenido: {documents[0].page_content[:200]}") # Print the first 200 characters
 else:
     print("No se encontraron documentos en la carpeta de Google Drive.")

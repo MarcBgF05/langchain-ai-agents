@@ -9,7 +9,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 load_env()
 
-# Modelo pydantic
+# Pydantic model
 class analisys(BaseModel):
     summary: str =Field(description="Resumen breve del texto")
     feeling: str = Field(description="Sentimiento del texto (Positvo, neutro o negativo)")

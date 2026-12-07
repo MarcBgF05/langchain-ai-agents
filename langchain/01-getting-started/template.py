@@ -4,10 +4,10 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.output_parsers import StrOutputParser
 
 load_dotenv()
-# Templates: Variables dinámicas que se podrán ir sustituyendo en el programa. 
+# Templates: dynamic variables that can be substituted at runtime.
 
-# Chain: Secuencia de pasos que nos permite llevar una secuencia de pasos.
-### Pueden ser cadenas secuenciales, grafos. 
+# Chain: sequence of steps executed in order.
+### Can be sequential chains or graphs.
 
 llm = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash",
@@ -15,7 +15,7 @@ llm = ChatGoogleGenerativeAI(
 )
 
 template = PromptTemplate(
-    input_variables=["nombre"], # Variables de entrada dinámicanas
+    input_variables=["nombre"], # Dynamic input variables
     template="""
     Saluda al usuario con su nombre\n
     Nombre del usuario: {nombre}\n Asistente: 
@@ -23,8 +23,8 @@ template = PromptTemplate(
 )
 
 
-# IMPLEMENTACION DE CADENAS CON |  -> Esto es la cadena LCEL
-chain = template | llm # Cadena a concatenar. 
+# IMPLEMENTING CHAINS WITH | -> LCEL (LangChain Expression Language) chain
+chain = template | llm # Chained pipeline.
 resultado = chain.invoke({"nombre":"Miguel"})
 # print(resultado.content)
 print(resultado.text)

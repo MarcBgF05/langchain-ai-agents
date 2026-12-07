@@ -5,7 +5,7 @@ from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_core.messages import AIMessage
 from langchain_core.prompts import PromptTemplate
 
-# Configuración inicial
+# Initial configuration
 st.set_page_config(page_title="Chatbot Básico", page_icon="🤖")
 st.title("🤖 Chatbot Básico con LangChain")
 st.markdown("Este es un *chatbot de ejemplo* construido con LangChain + Streamlit. ¡Escribe tu mensaje abajo para comenzar!")
@@ -15,14 +15,14 @@ with st.sidebar:
     temperature = st.slider("Temperatura", 0.0, 1.0, 0.5, 0.1)
     model_name = st.selectbox("Modelo", ["gpt-3.5-turbo", "gpt-4", "gpt-4o-mini"])
     
-    # Recrear el modelo con nuevos parámetros
+    # Recreate the model with updated parameters
     chat_model = ChatOpenAI(model=model_name, temperature=temperature)
 
-# Inicializar el historial de mensajes en session_state
+# Initialize message history in session_state
 if "mensajes" not in st.session_state:
     st.session_state.mensajes = []
 
-# Crear el template de prompt con comportamiento específico
+# Create the prompt template with specific behavior
 prompt_template = PromptTemplate(
     input_variables=["mensaje", "historial"],
     template="""Eres un asistente útil y amigable llamado ChatBot Pro. 
@@ -33,13 +33,13 @@ Historial de conversación:
 Responde de manera clara y concisa a la siguiente pregunta: {mensaje}"""
 )
 
-# Crear cadena usando LCEL (LangChain Expression Language)
+# Build chain using LCEL (LangChain Expression Language)
 cadena = prompt_template | chat_model
 
-# Renderizar historial existente
+# Render existing conversation history
 for msg in st.session_state.mensajes:
     if isinstance(msg, SystemMessage):
-        continue  # no mostrar mensajes del sistema al usuario
+        continue  # do not display system messages to the user
     
     role = "assistant" if isinstance(msg, AIMessage) else "user"
     with st.chat_message(role):
@@ -49,21 +49,21 @@ if st.button("🗑️ Nueva conversación"):
     st.session_state.mensajes = []
     st.rerun()
 
-# Input de usuario
+# User input
 pregunta = st.chat_input("Escribe tu mensaje:")
 
 if pregunta:
-    # Mostrar y almacenar mensaje del usuario
+    # Display and store user message
     with st.chat_message("user"):
         st.markdown(pregunta)
     
-    # Generar y mostrar respuesta del asistente
+    # Generate and display assistant response
     try:
         with st.chat_message("assistant"):
             response_placeholder = st.empty()
             full_response = ""
 
-            # Streaming de la respuesta
+            # Stream the response
             for chunk in cadena.stream({"mensaje": pregunta, "historial": st.session_state.mensajes}):
                 full_response += chunk.content
                 response_placeholder.markdown(full_response + "▌")

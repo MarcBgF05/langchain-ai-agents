@@ -5,26 +5,26 @@ load_env()
 from rag_system import query_rag, get_retriever_info
 
 
-# Configuración de la página
+# Page configuration
 st.set_page_config(
     page_title="Sistema RAG - Asistente Legal",
     page_icon="⚖️",
     layout="wide"
 )
 
-# Título
+# Title
 st.title("⚖️ Sistema RAG - Asistente Legal")
 st.divider()
 
-# Inicializar el historial de chat
+# Initialize chat history
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Sidebar simplificado
+# Simplified sidebar
 with st.sidebar:
     st.header("📋 Información del Sistema")
     
-    # Información del retriever
+    # Retriever details
     retriever_info = get_retriever_info()
     
     st.markdown("**🔍 Retriever:**")
@@ -39,13 +39,13 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-# Layout principal con columnas
+# Main two-column layout
 col1, col2 = st.columns([2, 1])
 
 with col1:
     st.markdown("### 💬 Chat")
     
-    # Mostrar historial de mensajes
+    # Display message history
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
@@ -53,7 +53,7 @@ with col1:
 with col2:
     st.markdown("### 📄 Documentos Relevantes")
     
-    # Mostrar documentos de la última consulta
+    # Display retrieved documents from the last query
     if st.session_state.messages:
         last_message = st.session_state.messages[-1]
         if last_message["role"] == "assistant" and "docs" in last_message:
@@ -67,17 +67,17 @@ with col2:
                         st.markdown("**Contenido:**")
                         st.text(doc['contenido'])
 
-# Input del usuario
+# User input
 if prompt := st.chat_input("Escribe tu consulta sobre contratos de arrendamiento..."):
-    # Añadir mensaje del usuario al historial
+    # Append user message to history
     st.session_state.messages.append({"role": "user", "content": prompt})
     
-    # Generar respuesta
+    # Generate response
     with st.spinner("🔍 Analizando..."):
         response, docs = query_rag(prompt)
         st.session_state.messages.append({"role": "assistant", "content": response, "docs": docs})
     
-    # Recargar para mostrar los nuevos mensajes
+    # Rerun to display new messages
     st.rerun()
 
 # Footer

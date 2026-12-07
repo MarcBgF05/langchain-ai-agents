@@ -47,14 +47,14 @@ for archivo in archivos_contratos:
 
 print(f"Se cargaron {len(documentos)} documentos desde el directorio")
 
-# Dividimos en chunks. 
+# Split into chunks.
 text_splitter = RecursiveCharacterTextSplitter( 
     chunk_size=5000, # 1000 
     chunk_overlap =1000 # 200
 )
 
-# Spliteando los documentos 
-docs_split = text_splitter.split_documents(documentos) # Acá están las interfaces que realizan la separación. 
+# Splitting the documents
+docs_split = text_splitter.split_documents(documentos) # Text splitter splits documents into chunks.
 
 print(f"Se crearon {len(docs_split)} chunks de texto")
 
@@ -65,12 +65,12 @@ vector_store = Chroma.from_documents(
 )
 
 
-# Consulta
+# Query
 consulta = "¿ Cuál es el inmueble que forma parte del contrato en el que participa María Jiménez Campos?"
 
 resultados = vector_store.similarity_search(
     consulta,
-    k=3 # Fragmentos más similares.
+    k=3 # Most similar fragments.
 )
 
 print("Top 3 documentos más similares a la consulta: \n")

@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Sube hasta la raíz del proyecto (ajusta el número de .parent según tu estructura)
+# Walk up to the project root (adjust the number of .parent calls to match your layout)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ENV_PATH = PROJECT_ROOT / ".env"
 
@@ -11,7 +11,7 @@ _loaded = False
 
 
 def load_env(required_keys: tuple[str, ...] = ("GOOGLE_API_KEY", "GEMINI_API_KEY")) -> None:
-    """Carga el .env una sola vez y valida que exista al menos una de las keys requeridas."""
+    """Load .env once and verify that at least one required key is present."""
     global _loaded
     if _loaded:
         return

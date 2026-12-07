@@ -4,9 +4,9 @@ from utils.env import load_dotenv
 load_dotenv()
 
 
-# Prompt de sistemas y prompt de usuario.
-# Al usar conversación, usamos Chatprompttemplate, nos permite tener una lista
-# de mensajes que se corresponderán en distintos roles. 
+# System prompt and user prompt.
+# For conversational flows, ChatPromptTemplate lets us pass a list of messages
+# corresponding to different roles.
 
 
 chat_prompt_template = ChatPromptTemplate.from_messages([

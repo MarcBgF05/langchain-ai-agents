@@ -1,4 +1,4 @@
-"""Grafo LangGraph para procesar notas de reuniones."""
+"""LangGraph workflow for processing meeting notes."""
 
 from typing import TypedDict
 
@@ -9,7 +9,7 @@ from config import load_config
 
 load_config()
 
-# Definición del Estado
+# State definition
 class State(TypedDict):
     notes: str
     participants: list[str]

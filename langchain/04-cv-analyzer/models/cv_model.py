@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
 class AnalisisCV(BaseModel):
-    """Modelo de datos para el análisis completo de un Cv."""
+    """Data model for a complete CV evaluation."""
 
     nombre_candidato: str = Field(description="Nombre completo del candidato extraído del CV.")
     experiencia_años: int = Field(description="Años totales de experiencia laboral relevante.")
@@ -12,4 +12,4 @@ class AnalisisCV(BaseModel):
     areas_mejora: list[str] = Field(description="2-4 áreas donde el candidato podría desarrollarse o mejorar.")
     porcentaje_ajuste: int = Field(
         description="Porcetaje de ajuste al puesto (0-100) basado en experiencia, habilidades" \
-        " y formación.", ge=0, le=100) # valor mínimo ge , valor máximo le.
+        " y formación.", ge=0, le=100) # min value ge, max value le.

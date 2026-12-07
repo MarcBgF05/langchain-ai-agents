@@ -4,7 +4,7 @@ from services.pdf_processor import extraer_texto_pdf
 from services.cv_evaluator import evaluar_candidato
 
 def main():
-    """Función principal que define la interfaz de usuario de Streamlit"""
+    """Main function defining the Streamlit user interface."""
     
     st.set_page_config(
         page_title="Sistema de Evaluación de CVs",
@@ -35,7 +35,7 @@ def main():
         mostrar_area_resultados()
 
 def procesar_entrada():
-    """Maneja la entrada de datos del usuario"""
+    """Handle user input controls."""
     
     st.header("Datos de Entrada")
     
@@ -99,7 +99,7 @@ def procesar_entrada():
     st.session_state['analizar'] = analizar
 
 def mostrar_area_resultados():
-    """Muestra el área de resultados del análisis"""
+    """Render the analysis results panel."""
     
     st.header("📊 Resultado del Análisis")
     
@@ -132,7 +132,7 @@ def mostrar_area_resultados():
         """)
 
 def procesar_analisis(archivo_cv, descripcion_puesto):
-    """Procesa el análisis completo del CV"""
+    """Run the full CV evaluation workflow."""
     
     with st.spinner("🔄 Procesando currículum..."):
         progress_bar = st.progress(0)
@@ -164,7 +164,7 @@ def procesar_analisis(archivo_cv, descripcion_puesto):
         mostrar_resultados(resultado)
 
 def mostrar_resultados(resultado: AnalisisCV):
-    """Muestra los resultados del análisis de manera estructurada y profesional"""
+    """Display evaluation results in a structured layout."""
     
     st.subheader("🎯 Evaluación Principal")
     

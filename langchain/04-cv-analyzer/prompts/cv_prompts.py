@@ -1,6 +1,6 @@
 from langchain_core.prompts import ChatPromptTemplate, SystemMessagePromptTemplate, HumanMessagePromptTemplate
 
-# Prompt del sistema - Define el rol y criterios del reclutador experto
+# System prompt - defines the expert recruiter role and evaluation criteria
 SISTEMA_PROMPT = SystemMessagePromptTemplate.from_template(
     """Eres un experto reclutador senior con 15 años de experiencia en selección de talento tecnológico. 
     Tu especialidad es analizar currículums y evaluar candidatos de manera objetiva, profesional y constructiva.
@@ -21,8 +21,8 @@ SISTEMA_PROMPT = SystemMessagePromptTemplate.from_template(
     - Enfócate en la relevancia para el puesto específico"""
 )
 
-# Prompt de análisis - Instrucciones específicas para evaluar el CV
-ANALISIS_PROMPT = HumanMessagePromptTemplate.from_template( # Correspondería a la instrucción que le daría una persona.
+# Analysis prompt - specific instructions for evaluating the CV
+ANALISIS_PROMPT = HumanMessagePromptTemplate.from_template( # Matches instructions provided by a user.
     """Analiza el siguiente currículum y evalúa qué tan bien se ajusta al puesto descrito. 
     Proporciona un análisis detallado, objetivo y profesional.
 
@@ -47,12 +47,12 @@ ANALISIS_PROMPT = HumanMessagePromptTemplate.from_template( # Correspondería a 
 Sé preciso, objetivo y constructivo en tu análisis."""
 )
 
-# Prompt completo combinado - Listo para usar
+# Combined chat prompt - ready to invoke
 CHAT_PROMPT = ChatPromptTemplate.from_messages([
     SISTEMA_PROMPT,
     ANALISIS_PROMPT
 ])
 
 def crear_sistema_prompts():
-    """Crea el sistema de prompts especializado para análisis de CVs"""
+    """Build the specialized prompt template for CV analysis."""
     return CHAT_PROMPT

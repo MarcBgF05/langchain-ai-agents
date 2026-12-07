@@ -4,36 +4,36 @@ from utils.env import load_dotenv
 import json
 
 load_dotenv()
-# configuración del modelo
+# Model configuration
 llm = ChatGoogleGenerativeAI(model="gemini-3.1-flash-lite", temperature=0)
 
-# Un extra - Luego abundo en ello. 
+# Helper wrapper for model invocation.
 def invoke_model(prompt):
-    """Invoca Gemini sin automatic function calling: este flujo no usa tools."""
+    """Invoke Gemini with automatic function calling disabled (no tools used)."""
     return llm.invoke(prompt, automatic_function_calling={"disable": True})
 
-# 2. Preprocesador de texto
-## Objetivo. Función que limpta y prepare el texto. 
+# 2. Text preprocessor
+## Goal: clean and prepare input text.
 
 def preprocess_text(text):
-    "Limpiar el texto eliminando espacios y limitando longitud"
+    """Clean text by stripping whitespace and limiting length."""
     return text.strip()[:500]
 
 preprocessor = RunnableLambda(preprocess_text)
 
-# 3. Generamos Resumenes.
+# 3. Generate summaries.
 def generate_summary(text):
-    """genera un resu,men consido del texto"""
-    prompt = f"Resume en una sola oración {text}" # Mejorar prompt
+    """Generate a concise summary of the text."""
+    prompt = f"Resume en una sola oración {text}" # Prompt placeholder
     response = invoke_model(prompt)
     return response_text(response)
 
 
-# Agregando paralelismo. 
+# Add parallel branch.
 summary_branch = RunnableLambda(generate_summary)
 
 def response_text(response):
-    """Extrae texto de una respuesta, incluso si Gemini la devuelve por bloques."""
+    """Extract text from a response, even when Gemini returns content blocks."""
     content = response.content
     if isinstance(content, str):
         return content
@@ -51,10 +51,10 @@ def response_text(response):
 
     raise TypeError(f"Contenido de respuesta no compatible: {type(content).__name__}")
 
-# 4. Analizador de sentimientos.
-### El objetivo es analizar el sentimiento y devolver un JSON estructucado.
+# 4. Sentiment analyzer.
+### Goal: analyze sentiment and return structured JSON.
 def analyze_sentiment(text):
-    """Anañliza el sentimiento y devuelve resultado estructurado"""
+    """Analyze sentiment and return a structured result."""
     prompt = f"""
     Analiza el sentimiento del sieguiente texto.
     Responde Únicamente en fomato de JSON válido. 
@@ -74,14 +74,14 @@ def analyze_sentiment(text):
             "sentimiento": "neutro", "razon" : "Error en mi análisis"
         }
 
-# Paralelizando
+# Parallelizing
 sentiment_branch = RunnableLambda(analyze_sentiment)
 
-# 5. Función de combinación.
-## El objetivo es unificar los resultados de resument y análisis de sentimientos.
+# 5. Merge function.
+## Goal: combine summary and sentiment analysis results.
 
 def merge_results(data):
-    """Combia los resultados de ambas ramas en un formato unificado"""
+    """Combine both branch results into a unified format."""
     return{
         "resumen": data["resumen"],
         "sentimiento": data["sentimiento_data"]["sentimiento"],
@@ -113,7 +113,7 @@ parallel_analysis = RunnableParallel({
 })
 
 
-# Cadena completa
+# Full chain
 chain = preprocessor | parallel_analysis | merge_results
 
 
@@ -132,7 +132,7 @@ chain = preprocessor | parallel_analysis | merge_results
 #     print("-" *50)
 
 
-#*********BATCH- Procesamiento por lotes con LangChain.*******************
+#*********BATCH - Batch processing with LangChain*******************
 texto_prueba = [
     "Me encanta este producto! Funciona perfectamente y llegó muy rápido",
     "El servicio al cliente fue terrible, nadie me ayudó con mi problema",

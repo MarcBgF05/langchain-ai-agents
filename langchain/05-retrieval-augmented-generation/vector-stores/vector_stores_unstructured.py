@@ -28,8 +28,8 @@ archivos_contratos = sorted(contratos_path.glob("*.pdf"))
 if not archivos_contratos:
     raise FileNotFoundError(f"No hay archivos PDF en: {contratos_path}")
 
-# UnstructuredLoader recibe un archivo individual, por eso se carga cada PDF
-# por separado y se combinan los documentos resultantes.
+# UnstructuredLoader expects a single file, so each PDF is loaded
+# separately and the resulting documents are combined.
 documentos = []
 for archivo in archivos_contratos:
     loader = UnstructuredLoader(str(archivo))
@@ -37,7 +37,7 @@ for archivo in archivos_contratos:
 
 print(f"Se cargaron {len(documentos)} elementos desde {len(archivos_contratos)} PDFs")
 
-# Proceso de embebimiento.
+# Embedding and indexing pipeline.
 text_splitter = RecursiveCharacterTextSplitter(
     chunk_size=1000,
     chunk_overlap=200,

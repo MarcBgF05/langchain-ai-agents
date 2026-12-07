@@ -9,14 +9,14 @@ from utils.env import load_env
 
 load_env()
 
-# 1. Cargar el documento PDF y combinar el texto nativamente
+# 1. Load the PDF document and extract text natively
 ruta_pdf = str(Path(__file__).resolve().parent / "quijote.pdf")
 reader = PdfReader(ruta_pdf)
 
-#Dividir el texto en chunks más pequeños.
+# Split the text into smaller chunks.
 text_splitter = RecursiveCharacterTextSplitter(
     chunk_size = 10000,
-    chunk_overlap =200, # Solapamiento de unos 200 caracteres. Da contexto del lap anterior. 
+    chunk_overlap =200, # 200-character overlap to preserve context from the previous chunk.
 )
 
 
@@ -30,7 +30,7 @@ chunks = text_splitter.split_documents(reader)
 #         full_text += texto_pagina + "\n"
 
 
-# 2. Pasar el texto al LLM (Usando el modelo Gemini actual)
+# 2. Pass the text to the LLM (using the current Gemini model)
 llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.2)
 summaries = []
 

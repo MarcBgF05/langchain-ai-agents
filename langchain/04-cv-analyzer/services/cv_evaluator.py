@@ -10,16 +10,16 @@ def crear_evaluador_cv():
     )
 
 
-    # Añadimos el formato de salida.
-    modelo_estructurado = modelo_base.with_structured_output(AnalisisCV) # Modelo con salida estructurada.
+    # Add structured output format.
+    modelo_estructurado = modelo_base.with_structured_output(AnalisisCV) # Model configured for structured output.
     chat_prompt = crear_sistema_prompts()
 
-    # Elaboramos la cadena
+    # Build the evaluation chain
     cadena_evaluacion = chat_prompt | modelo_estructurado
 
     return cadena_evaluacion
 
-def evaluar_candidato(texto_cv: str, descripcion_puesto: str) -> AnalisisCV : # Tipo de salida
+def evaluar_candidato(texto_cv: str, descripcion_puesto: str) -> AnalisisCV : # Return type annotation
     try:
         cadena_evaluacion = crear_evaluador_cv()
         resultado = cadena_evaluacion.invoke(

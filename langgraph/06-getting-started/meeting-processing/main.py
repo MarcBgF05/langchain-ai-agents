@@ -1,4 +1,4 @@
-"""Punto de entrada con selector gráfico de archivos."""
+"""Entry point with graphical file picker."""
 
 import os
 from tkinter import Tk, filedialog

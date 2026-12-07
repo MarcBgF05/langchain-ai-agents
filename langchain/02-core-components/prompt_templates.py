@@ -4,18 +4,18 @@ from utils.env import load_dotenv
 load_dotenv()
 
 
-# Prompt de sistemas y prompt de usuario.
-# Al usar conversación, usamos Chatprompttemplate
+# System prompt and user prompt.
+# For conversational flows, ChatPromptTemplate is preferred.
 
 
-#Plantilla
+# Template
 template = """ Eres un experto en marketing.
 Sugiere un eslogan creativo para un producto {producto}"""
 
 prompt = PromptTemplate(
     template=template,
-    input_variables=["producto"] # El valor que queremos que reciba 
+    input_variables=["producto"] # Input variable expected by the template
 )
 
-full_prompt = prompt.format(producto="Café orgánico") # Probamos que tal se comporta
+full_prompt = prompt.format(producto="Café orgánico") # Test template formatting
 print(full_prompt)
