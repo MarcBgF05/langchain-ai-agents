@@ -1,0 +1,49 @@
+# Local planning and execution notes
+plans/
+docs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+credentials.json
+token.json
+*.pem
+*.key
+
+# Local databases and vector stores
+*.sqlite3
+persistencia/
+persistencia_*/
+
+# Generated media and logs
+*.mp4
+*.mp3
+*.wav
+*.avi
+*.mov
+*.log
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
