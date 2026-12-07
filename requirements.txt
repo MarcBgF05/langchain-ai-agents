@@ -1,0 +1,36 @@
+langchain
+langchain-openai # Este es para usar el modelo de OpenAI. 
+langchain-google-genai
+langchain-core  
+streamlit
+
+#
+dotenv
+
+# 
+PyPDF2
+pypdf
+
+# Componentes externos de la comunidad de langchain
+langchain-community
+
+#  Dado que langchain-community está deprecada
+langchain-unstructured
+unstructured[pdf]
+unstructured-inference
+
+langchain-google-community
+# pip install -qU langchain-google-community[drive]
+chromadb
+
+# Este es
+langchain_chroma
+
+##### LangGraph.
+langgraph
+
+## 
+openai
+
+# 
+google-genai
